@@ -25,7 +25,7 @@ spec:
     - ReadWriteOnce
   resources:
     requests:
-      storage: 20Gi
+      storage: 10Gi
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -67,6 +67,9 @@ spec:
             secretKeyRef:
               name: wordpress-mysql-secret
               key: MYSQL_DATABASE
+        - name: WORDPRESS_CONFIG_EXTRA
+          value: |
+            $_SERVER['HTTPS'] = 'on';
         ports:
         - containerPort: 80
           name: wordpress

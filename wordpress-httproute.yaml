@@ -1,0 +1,39 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: wordpress-route
+  namespace: default
+spec:
+  parentRefs:
+  - name: weather-gateway
+    namespace: envoy-gateway-system
+  hostnames:
+  - "wordpress.kozik.net"
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: "/"
+    backendRefs:
+    - name: wordpress
+      port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: phpmyadmin-route
+  namespace: default
+spec:
+  parentRefs:
+  - name: weather-gateway
+    namespace: envoy-gateway-system
+  hostnames:
+  - "phpmyadmin.kozik.net"
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: "/"
+    backendRefs:
+    - name: phpmyadmin
+      port: 80
