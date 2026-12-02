@@ -46,8 +46,17 @@ spec:
         tier: mysql
     spec:
       containers:
-      - image: mysql:8.0
+      # Pinned to the digest that was running as "mysql:8.0" on 2026-12-02, so a
+      # restart cannot silently upgrade it. Change deliberately.
+      - image: mysql@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
         name: mysql
+        # Measured peak ~460Mi with 128M buffer pool (2026-12-02). No CPU limit, to avoid throttling.
+        resources:
+          requests:
+            cpu: 100m
+            memory: 512Mi
+          limits:
+            memory: 1Gi
         envFrom:
         - secretRef:
             name: wordpress-mysql-secret

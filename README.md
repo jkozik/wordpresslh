@@ -5,8 +5,8 @@ and Envoy Gateway HTTPRoutes for external access.
 
 ## Architecture
 
-- **wordpress-mysql**: MySQL 8.0, Longhorn PVC (`mysql-pv-claim` 20Gi), ClusterIP headless
-- **wordpress**: WordPress latest, Longhorn PVC (`wp-pv-claim` 10Gi), NodePort 30808
+- **wordpress-mysql**: MySQL 8.0 (pinned by digest), Longhorn PVC (`mysql-pv-claim` 20Gi), ClusterIP headless
+- **wordpress**: WordPress (pinned by digest), Longhorn PVC (`wp-pv-claim` 10Gi), NodePort 30808
 - **phpmyadmin**: phpMyAdmin latest, NodePort 30881
 - **HTTPRoutes**: `wordpress.kozik.net`, `phpmyadmin.kozik.net` → Envoy Gateway port 30458
 - **Secret**: `wordpress-mysql-secret` (from `mysql-secret.yaml`)
@@ -95,6 +95,23 @@ No post-apply scripts or manual steps needed — the fix is part of the deployme
 **Why not use `HTTP_X_FORWARDED_PROTO`?** Envoy Gateway does not forward that header
 to the backend by default, so a conditional check never fires. Forcing `$_SERVER['HTTPS']`
 unconditionally is safe because this WordPress is only ever served via Cloudflare HTTPS.
+
+## Images and resources
+
+`wordpress` and `wordpress-mysql` are pinned by image digest. These were the images running as
+`wordpress:latest` and `mysql:8.0` on 2026-12-02. Both deployments use `Recreate`, so any change
+restarts them, and with an unpinned `:latest` tag a restart could silently upgrade WordPress.
+To upgrade, change the digest on purpose (back up the database first).
+
+Memory is sized from measured peaks (2026-12-02):
+
+| Deployment | Peak | Requests | Memory limit |
+|------------|------|----------|--------------|
+| wordpress-mysql | ~460Mi | 100m CPU, 512Mi | 1Gi |
+| wordpress | ~455Mi | 100m CPU, 256Mi | 768Mi |
+
+There's no CPU limit, so short spikes aren't throttled. Without requests, both pods would be the
+first evicted if a node ran short of memory. If a pod shows `OOMKilled`, raise its limit.
 
 ## Notes
 

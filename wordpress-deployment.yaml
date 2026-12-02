@@ -47,8 +47,17 @@ spec:
         tier: frontend
     spec:
       containers:
-      - image: wordpress:latest
+      # Pinned to the digest that was running as "wordpress:latest" on 2026-12-02, so a
+      # restart cannot silently upgrade it. Change deliberately.
+      - image: wordpress@sha256:6301205c75c06e393635ff78c78ada230da15352ee03b9cb60a623ee2667bb55
         name: wordpress
+        # Measured peak ~455Mi (2026-12-02). No CPU limit, to avoid throttling.
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 768Mi
         env:
         - name: WORDPRESS_DB_HOST
           value: wordpress-mysql
